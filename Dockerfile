@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
-FROM node:22-alpine AS console-builder
+FROM --platform=$BUILDPLATFORM node:22-alpine AS console-builder
 WORKDIR /src/iris-console
 COPY iris-console/package.json iris-console/package-lock.json ./
 RUN npm ci
 COPY iris-console ./
 RUN npm run build
 
-FROM maven:3.9.11-eclipse-temurin-21 AS java-builder
+FROM --platform=$BUILDPLATFORM maven:3.9.11-eclipse-temurin-21 AS java-builder
 WORKDIR /src
 ARG MAVEN_MIRROR_URL=""
 COPY . .
