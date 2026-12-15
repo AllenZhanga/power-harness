@@ -1,0 +1,10 @@
+.git
+.secrets
+.run
+**/node_modules
+**/target
+**/test-results
+iris-console/dist
+
+.env
+**/iris.env

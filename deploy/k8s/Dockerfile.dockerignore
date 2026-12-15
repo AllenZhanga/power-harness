@@ -1,0 +1,3 @@
+*
+!iris-server/target/iris-server-0.1.0-SNAPSHOT.jar
+!deploy/k8s/entrypoint.sh

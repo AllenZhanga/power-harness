@@ -1,0 +1,19 @@
+# Copy beside compose.yaml for a NEW installation only. Never attach a 5.7 data volume.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -uiris iris -e 'SELECT 1' >/dev/null"]
+  redis:
+    restart: unless-stopped
+  server:
+    image: iris-online:${IRIS_RELEASE:?Set IRIS_RELEASE}
+    restart: unless-stopped
+    stop_grace_period: 90s
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      IRIS_SECURE_COOKIE: "true"
+      IRIS_TOOL_ALLOWED_HOSTS: "${IRIS_TOOL_ALLOWED_HOSTS:-}"
+      IRIS_TOOL_PRIVATE_HOSTS: "${IRIS_TOOL_PRIVATE_HOSTS:-}"
+      IRIS_TOOL_CA_FILE: "${IRIS_TOOL_CA_FILE:-}"

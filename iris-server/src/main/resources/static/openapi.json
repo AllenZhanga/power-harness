@@ -1,0 +1,1701 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Iris Agent API",
+    "version": "0.1.0",
+    "description": "设计基线 v0.6。首次自动创建会话，Iris 托管上下文。reply 与 result 独立共存；提供供应商原生流式 SSE。"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "运行",
+      "description": "普通接入的核心入口"
+    },
+    {
+      "name": "外部动作"
+    },
+    {
+      "name": "媒体与转写"
+    },
+    {
+      "name": "会话"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Iris API Key"
+      }
+    },
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sender_id": {
+            "type": "string",
+            "description": "应用内稳定参与者 ID；多人场景必须提供"
+          },
+          "sender_name": {
+            "type": "string"
+          },
+          "client_message_id": {
+            "type": "string"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "text",
+                        "image",
+                        "audio",
+                        "file"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "resource_ref": {
+                      "type": "string"
+                    },
+                    "mime_type": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "RunRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "description": "首次选择已发布 Agent；后续可省略"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "首次省略，后续延续会话"
+          },
+          "messages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "context": {
+            "type": "object",
+            "description": "补充信息；省略或空对象不清空 Agent 已保存的历史与事实",
+            "additionalProperties": true
+          },
+          "execution_context": {
+            "type": "object",
+            "description": "可选，最多2048 UTF-8字节。已认证平台声明的本轮工具身份、范围和可选操作确认。确认对象按工具配置的路径提供，含 subject、tool 和完整 arguments，仅工具可见，不继承旧轮次，不放凭据。服务标识由 Iris 生成。",
+            "additionalProperties": true
+          }
+        },
+        "example": {
+          "messages": [
+            {
+              "content": "你好"
+            }
+          ]
+        }
+      },
+      "RunResult": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "run_id",
+          "status"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "needs_input",
+              "needs_action",
+              "completed",
+              "handoff",
+              "limit_reached",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "reply_id": {
+            "type": "string"
+          },
+          "reply": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "description": "结构化业务 JSON，可与 reply 同时存在；最终通过 Schema 后返回"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action_id": {
+                  "type": "string"
+                },
+                "tool": {
+                  "type": "string"
+                },
+                "tool_version_id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "execution_mode": {
+                  "type": "string"
+                },
+                "idempotency_key": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "sender_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "description": "approval_required 时只返回待审批动作。审批期间同会话可继续发言。"
+          },
+          "handoff": {
+            "type": "object"
+          },
+          "error": {
+            "type": "object"
+          },
+          "stop_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ToolExecutionContext": {
+        "type": "object",
+        "description": "Iris 根据原 Run/Action 固定的工具执行上下文；外层为服务标识，attributes 为平台本轮声明，业务服务仍须授权。",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "app_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "integer"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "action_id": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "sender_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/runs": {
+      "post": {
+        "tags": [
+          "运行"
+        ],
+        "summary": "提交消息并开始或延续会话",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          },
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "默认阻塞等待最多60秒，可部署配置 IRIS_RUN_WAIT_SECONDS（0–300）；wait=秒数 覆盖本次等待，respond-async 立即返回并优先于合法 wait。非法或重复 wait 在提交前返回400 INVALID_WAIT。",
+            "examples": {
+              "blocking": {
+                "value": "wait=30"
+              },
+              "async": {
+                "value": "respond-async"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "本轮已结束或暂停；检查 status，含 completed / needs_input / needs_action / handoff / failed 等状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "异步返回或等待到期仍在执行；返回原 session_id、run_id、status 和 Location，后台继续同一次 Run，不取消、不重复推理",
+            "headers": {
+              "Location": {
+                "description": "查询原 Run 的路径，也可订阅其 /stream",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "运行"
+        ],
+        "summary": "查询运行与结果",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "运行"
+        ],
+        "summary": "取消后续执行",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/actions/{action_id}/claim": {
+      "post": {
+        "tags": [
+          "外部动作"
+        ],
+        "summary": "认领待执行动作",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "execution_context": {
+                      "$ref": "#/components/schemas/ToolExecutionContext"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/tool-results": {
+      "post": {
+        "tags": [
+          "外部动作"
+        ],
+        "summary": "回传结果并恢复原 Run",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "results"
+                ],
+                "properties": {
+                  "results": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "action_id",
+                        "execution_token",
+                        "status"
+                      ],
+                      "properties": {
+                        "action_id": {
+                          "type": "string"
+                        },
+                        "execution_token": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "succeeded",
+                            "failed",
+                            "unknown"
+                          ]
+                        },
+                        "output": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/uploads": {
+      "post": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "创建媒体上传票据",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "filename",
+                  "mime_type",
+                  "size_bytes"
+                ],
+                "properties": {
+                  "filename": {
+                    "type": "string"
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10485760
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/uploads/{upload_id}/content": {
+      "put": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "上传原始二进制",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "contentEncoding": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/uploads/{upload_id}/complete": {
+      "post": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "校验媒体并生成 ready 资源引用",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/media/{resource_ref}": {
+      "get": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "查询媒体状态",
+        "parameters": [
+          {
+            "name": "resource_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/model-tasks": {
+      "post": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "独立 ASR 文件转写",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "task_type",
+                  "model_ref",
+                  "input"
+                ],
+                "properties": {
+                  "task_type": {
+                    "const": "asr"
+                  },
+                  "model_ref": {
+                    "type": "string"
+                  },
+                  "input": {
+                    "type": "object",
+                    "required": [
+                      "resource_ref"
+                    ],
+                    "properties": {
+                      "resource_ref": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "options": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model-tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "查询独立模型任务",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/model-tasks/{task_id}/cancel": {
+      "post": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "取消模型任务",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/close": {
+      "post": {
+        "tags": [
+          "会话"
+        ],
+        "summary": "关闭会话",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/delivery-receipts": {
+      "post": {
+        "tags": [
+          "会话"
+        ],
+        "summary": "记录真实交付结果",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reply_id",
+                  "status"
+                ],
+                "properties": {
+                  "reply_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "delivered",
+                      "failed",
+                      "edited"
+                    ]
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "external_message_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/registrations": {
+      "post": {
+        "tags": [
+          "媒体与转写"
+        ],
+        "summary": "登记受信文件服务媒体",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "幂等或状态冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "provider",
+                  "resource_id"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "local-registry"
+                  },
+                  "resource_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{id}/stream": {
+      "get": {
+        "tags": [
+          "运行"
+        ],
+        "summary": "订阅 Run 的真实流式回复与最终结果",
+        "description": "run.snapshot、reply.reset、reply.delta、tool.* 与 run.completed/run.paused/run.stopped；result 仅在最终通过 Schema 后返回。鉴权失效以 stream.error 结束。事件有保留期限，最终 GET Run 为权威状态，断开订阅不取消 Run。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+-[0-9]+$"
+            },
+            "description": "从最后收到的 Redis Stream ID 继续，不重复启动推理"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE，data 为 JSON；结束事件携带完整标准 Run 结果",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-cache"
+              },
+              "X-Accel-Buffering": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no"
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "id: 1730000000000-0\nevent: reply.delta\ndata: {\"run_id\":\"run_...\",\"call_id\":\"call_...\",\"delta\":\"你好\"}\n\n"
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或无效 Key"
+          },
+          "403": {
+            "description": "缺少 runs:read 权限"
+          },
+          "404": {
+            "description": "当前范围无该 Run"
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/search": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "知识库统一检索（混合召回与可选rerank）",
+        "description": "需要knowledge:read scope和知识库范围权限，可独立使用；指定agent时进一步校验Agent授权和绑定范围。与内部Java工具共用KnowledgeService。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "agent": {
+                    "type": "string",
+                    "description": "应用已获授权且已发布的Agent"
+                  },
+                  "knowledge_ids": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "独立查询的知识库ID；同时指定agent时只允许选择其绑定的子集"
+                  },
+                  "execution_context": {
+                    "type": "object",
+                    "description": "由平台验证的文档范围属性，不传密钥"
+                  },
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "keyword",
+                      "semantic",
+                      "hybrid"
+                    ]
+                  },
+                  "top_k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "rerank": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "agent"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "knowledge_ids"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "检索证据与诊断信息"
+          },
+          "403": {
+            "description": "应用、Agent或资料范围未授权"
+          },
+          "422": {
+            "description": "请求或模型配置无效"
+          },
+          "502": {
+            "description": "检索存储或模型调用失败；不自动降级"
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/read": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "回读当前可见的来源分段",
+        "description": "需要knowledge:read scope和知识库范围权限，可独立使用；指定agent时进一步校验Agent授权和绑定范围。与内部Java工具共用KnowledgeService。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "chunk_id"
+                ],
+                "properties": {
+                  "agent": {
+                    "type": "string",
+                    "description": "应用已获授权且已发布的Agent"
+                  },
+                  "knowledge_ids": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "独立查询的知识库ID；同时指定agent时只允许选择其绑定的子集"
+                  },
+                  "execution_context": {
+                    "type": "object",
+                    "description": "由平台验证的文档范围属性，不传密钥"
+                  },
+                  "chunk_id": {
+                    "type": "string"
+                  },
+                  "before": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "default": 1
+                  },
+                  "after": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2,
+                    "default": 1
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "agent"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "knowledge_ids"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "带版本、位置的相邻原文分段"
+          },
+          "403": {
+            "description": "应用、Agent或资料范围未授权"
+          },
+          "422": {
+            "description": "请求或模型配置无效"
+          },
+          "502": {
+            "description": "检索存储或模型调用失败；不自动降级"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/actions/{action_id}/decision": {
+      "post": {
+        "tags": [
+          "外部动作"
+        ],
+        "summary": "提交单次工具审批决定",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "重试保持同一键"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "已接受，使用返回的 ID 查询"
+          },
+          "400": {
+            "description": "输入无效"
+          },
+          "401": {
+            "description": "Key 缺失、无效或过期"
+          },
+          "403": {
+            "description": "无权访问"
+          },
+          "409": {
+            "description": "动作不再待审批、已过期或幂等请求冲突"
+          },
+          "422": {
+            "description": "能力或条件不满足"
+          },
+          "429": {
+            "description": "达到配额"
+          }
+        },
+        "description": "同应用 actions:approve 和 runs:read。审核人由平台核实，禁止修改参数。通过后继续原 Run，caller 仍需另行认领。拒绝或过期不会执行。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "operator_id"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "operator_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

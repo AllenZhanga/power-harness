@@ -1,0 +1,3873 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Iris Management API",
+    "version": "0.1.0",
+    "description": "管理登录 Cookie 与 CSRF 鉴权。设计基线 v0.6：模型决定业务步骤；Agent、Skill、业务工具说明、平台系统与内置工具提示均按版本管理，实际上下文可追溯。"
+  },
+  "security": [
+    {
+      "adminSession": []
+    }
+  ],
+  "paths": {
+    "/admin/v1/auth/login": {
+      "post": {
+        "summary": "POST /auth/login",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/admin/v1/auth/session": {
+      "get": {
+        "summary": "GET /auth/session",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      }
+    },
+    "/admin/v1/auth/logout": {
+      "post": {
+        "summary": "POST /auth/logout",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/overview": {
+      "get": {
+        "summary": "GET /overview",
+        "tags": [
+          "overview"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      }
+    },
+    "/admin/v1/configs": {
+      "get": {
+        "summary": "GET /configs",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /configs",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}": {
+      "get": {
+        "summary": "GET /configs/{id}",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "summary": "PATCH /configs/{id}",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions": {
+      "post": {
+        "summary": "POST /configs/{id}/versions",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}": {
+      "patch": {
+        "summary": "PATCH /configs/{id}/versions/{vid}",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}/validate": {
+      "post": {
+        "summary": "POST /configs/{id}/versions/{vid}/validate",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}/publish": {
+      "post": {
+        "summary": "POST /configs/{id}/versions/{vid}/publish",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}/probe": {
+      "post": {
+        "summary": "POST /configs/{id}/versions/{vid}/probe",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/imports": {
+      "post": {
+        "summary": "POST /configs/imports",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/apps": {
+      "get": {
+        "summary": "GET /apps",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /apps",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/apps/{id}": {
+      "patch": {
+        "summary": "PATCH /apps/{id}",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/apps/{id}/api-keys": {
+      "get": {
+        "summary": "GET /apps/{id}/api-keys",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "POST /apps/{id}/api-keys",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/api-keys/{id}/revoke": {
+      "post": {
+        "summary": "POST /api-keys/{id}/revoke",
+        "tags": [
+          "api-keys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/api-keys/{id}/rotate": {
+      "post": {
+        "summary": "POST /api-keys/{id}/rotate",
+        "tags": [
+          "api-keys"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/playground/runs": {
+      "post": {
+        "summary": "POST /playground/runs",
+        "tags": [
+          "playground"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/runs/{id}": {
+      "get": {
+        "summary": "GET /runs/{id}",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/runs": {
+      "get": {
+        "summary": "GET /runs",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      }
+    },
+    "/admin/v1/runs/{id}/rounds": {
+      "get": {
+        "summary": "GET /runs/{id}/rounds",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/runs/{id}/context": {
+      "get": {
+        "summary": "GET /runs/{id}/context",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/runs/{id}/events": {
+      "get": {
+        "summary": "GET /runs/{id}/events",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/runs/{id}/cancel": {
+      "post": {
+        "summary": "POST /runs/{id}/cancel",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/runs/{id}/actions/{aid}/simulate": {
+      "post": {
+        "summary": "POST /runs/{id}/actions/{aid}/simulate",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "仅模拟工具会话。待审批时传 decision 为 approve 或 reject，模拟通过后再提交模拟执行结果。"
+      }
+    },
+    "/admin/v1/actions/{id}/reconcile": {
+      "post": {
+        "summary": "POST /actions/{id}/reconcile",
+        "tags": [
+          "actions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/sessions": {
+      "get": {
+        "summary": "分页搜索历史会话，按最近活动排序",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "items 包含 id、agent_key、agent_name、首条消息标题、最近状态和时间；next_cursor 与 has_more 用于继续加载。"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "列表偏移量；实时列表可能因新活动变动，客户端按会话 ID 去重。",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "搜索会话 ID、Agent 名称/标识或用户消息，支持中文",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "预创建空会话，不触发推理",
+        "tags": [
+          "apps"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/sessions/{id}": {
+      "get": {
+        "summary": "GET /sessions/{id}",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/sessions/{id}/messages": {
+      "get": {
+        "summary": "GET /sessions/{id}/messages",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "POST /sessions/{id}/messages",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/sessions/{id}/runs": {
+      "get": {
+        "summary": "会话的运行列表与最终结果，不返回完整检查点；完整轨迹使用运行详情接口",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/media/uploads": {
+      "post": {
+        "summary": "POST /media/uploads",
+        "tags": [
+          "media"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/media/uploads/{id}/content": {
+      "put": {
+        "summary": "PUT /media/uploads/{id}/content",
+        "tags": [
+          "media"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/media/uploads/{id}/complete": {
+      "post": {
+        "summary": "POST /media/uploads/{id}/complete",
+        "tags": [
+          "media"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/model-tasks": {
+      "post": {
+        "summary": "POST /model-tasks",
+        "tags": [
+          "model-tasks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/model-tasks/{id}": {
+      "get": {
+        "summary": "GET /model-tasks/{id}",
+        "tags": [
+          "model-tasks"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/test-cases": {
+      "get": {
+        "summary": "GET /test-cases",
+        "tags": [
+          "test-cases"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /test-cases",
+        "tags": [
+          "test-cases"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/test-cases/{id}": {
+      "patch": {
+        "summary": "PATCH /test-cases/{id}",
+        "tags": [
+          "test-cases"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/test-executions": {
+      "get": {
+        "summary": "GET /test-executions",
+        "tags": [
+          "test-executions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /test-executions",
+        "tags": [
+          "test-executions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "test_case_ref": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "mock",
+                      "sandbox",
+                      "simulation"
+                    ]
+                  },
+                  "compare_agent": {
+                    "type": "string"
+                  },
+                  "skill_case": {
+                    "type": "object",
+                    "description": "仅适用于 simulation，与 test_case_ref、compare_agent 互斥。Agent 必须绑定指定的已发布 Skill 版本。",
+                    "required": [
+                      "agent",
+                      "skill",
+                      "case"
+                    ],
+                    "properties": {
+                      "agent": {
+                        "type": "string"
+                      },
+                      "skill": {
+                        "type": "string"
+                      },
+                      "case": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/test-executions/{id}": {
+      "get": {
+        "summary": "GET /test-executions/{id}",
+        "tags": [
+          "test-executions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/runs/{id}/replays": {
+      "post": {
+        "summary": "POST /runs/{id}/replays",
+        "tags": [
+          "runs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/sessions/{id}/fork": {
+      "post": {
+        "summary": "POST /sessions/{id}/fork",
+        "tags": [
+          "sessions"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/runs/{id}/stream": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "订阅 Run 的真实流式回复与最终结果",
+        "description": "run.snapshot、reply.reset、reply.delta、tool.* 与 run.completed/run.paused/run.stopped；result 仅在最终通过 Schema 后返回。鉴权失效以 stream.error 结束。事件有保留期限，最终 GET Run 为权威状态，断开订阅不取消 Run。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+-[0-9]+$"
+            },
+            "description": "从最后收到的 Redis Stream ID 继续，不重复启动推理"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE，data 为 JSON；结束事件携带完整标准 Run 结果",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-cache"
+              },
+              "X-Accel-Buffering": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no"
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "id: 1730000000000-0\nevent: reply.delta\ndata: {\"run_id\":\"run_...\",\"call_id\":\"call_...\",\"delta\":\"你好\"}\n\n"
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或无效 Key"
+          },
+          "403": {
+            "description": "缺少 runs:read 权限"
+          },
+          "404": {
+            "description": "当前范围无该 Run"
+          }
+        }
+      }
+    },
+    "/admin/v1/tool-executors": {
+      "get": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "列出已注册的 Java 工具执行器",
+        "responses": {
+          "200": {
+            "description": "已发现的 ToolExecutor 名称",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/config-templates/{kind}": {
+      "get": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "读取可编辑的空白配置模板",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "配置 document 模板",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/sessions/{id}/delivery-receipts": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Console 确认最终回复交付，复用公共回执",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reply_id",
+                  "status"
+                ],
+                "properties": {
+                  "reply_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "delivered",
+                      "failed",
+                      "edited"
+                    ]
+                  },
+                  "content": {
+                    "description": "edited 时为实际内容"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "幂等回执结果"
+          }
+        }
+      }
+    },
+    "/admin/v1/config-previews/agent": {
+      "post": {
+        "summary": "使用与运行相同的组装器预览实际 messages/tools/parameters 及配置来源，不调用 AI",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "document"
+                ],
+                "properties": {
+                  "document": {
+                    "type": "object"
+                  },
+                  "input": {
+                    "type": "string",
+                    "default": "你好"
+                  },
+                  "context": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "固定依赖快照和 request_preview，包含消息、工具定义、模型参数、预算、来源和上限"
+          },
+          "422": {
+            "description": "工作目标或已发布依赖配置不合法"
+          }
+        }
+      }
+    },
+    "/admin/v1/knowledge": {
+      "get": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "知识库列表",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "创建知识库并固定Embedding版本",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/knowledge/{id}": {
+      "patch": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "更新名称、访问范围、rerank和调优参数",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "删除未被已发布Agent绑定的知识库及文档",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已删除"
+          },
+          "409": {
+            "description": "知识库被使用或版本冲突"
+          }
+        }
+      }
+    },
+    "/admin/v1/knowledge/{id}/documents": {
+      "get": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "文档列表与导入进度",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "上传或替换PDF、Word、文本、CSV、XLS、XLSX",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "applicability": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "文档适用范围，随版本保存，检索与回读时通过 guidance 返回。"
+                  },
+                  "limitations": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "文档使用限制，不影响访问权限。"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "default": "{}"
+                  },
+                  "document_id": {
+                    "type": "string"
+                  },
+                  "expected_version": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/knowledge/{id}/documents/{document}/reindex": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "按当前切分参数重建文档索引",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/knowledge/{id}/documents/{document}": {
+      "delete": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "删除文档并立即撤销检索可见性",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/v1/knowledge/search": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "与外部API一致的检索调试",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/knowledge/read": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "与外部API一致的原文回读",
+        "responses": {
+          "200": {
+            "description": "成功"
+          },
+          "409": {
+            "description": "版本冲突"
+          },
+          "422": {
+            "description": "配置或文档无效"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}/simulate": {
+      "post": {
+        "summary": "独立调试工具契约，仅使用模拟返回",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arguments": {
+                    "type": "object"
+                  },
+                  "rules": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "when": {
+                          "type": "object"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "success",
+                            "empty",
+                            "multiple",
+                            "rejected",
+                            "timeout",
+                            "unknown"
+                          ]
+                        },
+                        "applied": {
+                          "type": "boolean"
+                        },
+                        "receipt": {},
+                        "output": {}
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "arguments",
+                  "rules"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/v1/configs/{id}/versions/{vid}/capabilities": {
+      "post": {
+        "summary": "单项模型能力检测，计入租户用量",
+        "tags": [
+          "configs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Management login required"
+          },
+          "403": {
+            "description": "CSRF or access denied"
+          },
+          "409": {
+            "description": "Idempotency, state or version conflict"
+          },
+          "422": {
+            "description": "Validation failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "check": {
+                    "type": "string",
+                    "enum": [
+                      "chat",
+                      "stream",
+                      "json",
+                      "tool",
+                      "sequential",
+                      "parallel",
+                      "vision",
+                      "vision_tool",
+                      "long_input"
+                    ]
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1024,
+                    "maximum": 128000,
+                    "default": 8192
+                  }
+                },
+                "required": [
+                  "check"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "iris_admin"
+      }
+    },
+    "schemas": {
+      "AgentDocument": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "type": "string",
+            "description": "可空提示词，可显式引用运行变量；仅一次展开，变量以 user JSON 数据提供"
+          },
+          "model": {
+            "type": "string",
+            "description": "可选，覆盖 workspace/default.default_model，须为 Chat 模型"
+          },
+          "asr_model": {
+            "type": "string",
+            "description": "可选，仅引用已发布 ASR 模型"
+          },
+          "output_schema": {
+            "type": "object",
+            "description": "JSON 模式可选内嵌 JSON Schema，校验完整 result"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "工具 config_key 列表，按工具选择 Java、HTTPS 或 caller 执行"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reply_instructions": {
+            "type": "string",
+            "description": "可选文字回复要求，与业务 result 独立，可同时返回"
+          },
+          "budget": {
+            "type": "object",
+            "description": "可选覆盖平台预算；最终值、来源和允许上限在预览与模型轮次中可见"
+          },
+          "persona": {
+            "type": "string",
+            "description": "可空身份与人设"
+          },
+          "variables": {
+            "type": "object",
+            "description": "可由提示词 {{variables}} 或 {{variables.key}} 引用的固定数据"
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "json"
+            ],
+            "default": "text",
+            "description": "文本交付 reply；JSON 交付 result，可附带 reply。API 外层始终为 JSON。"
+          },
+          "require_respond": {
+            "type": "boolean",
+            "default": false,
+            "description": "仅用于文本输出，要求模型通过 respond 显式提交 status 和 reply，handoff 状态还需非空交接对象。"
+          },
+          "advanced_memory": {
+            "type": "boolean",
+            "default": false,
+            "description": "启用 write_memory 后可开放精确引用、版本、依赖、有效期和撤回参数。"
+          },
+          "builtin_tools": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "write_memory",
+                "read_memory",
+                "update_task",
+                "read_session_history",
+                "read_run_result",
+                "read_tool_result",
+                "respond"
+              ]
+            }
+          },
+          "guardrail": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "instructions": {
+                "type": "string",
+                "description": "启用时必填，明确审查规则，可编辑"
+              },
+              "model": {
+                "type": "string",
+                "description": "可选 Chat 模型引用，默认 Agent 模型"
+              },
+              "allow_correction": {
+                "type": "boolean",
+                "default": false,
+                "description": "护栏拦截后在预算内允许一次只读纠正并重新审核"
+              },
+              "require_evidence": {
+                "type": "boolean"
+              }
+            },
+            "description": "启用后独立审核最终回复，未审内容不发送 reply.delta；有效 allow 才交付"
+          },
+          "prefetch_knowledge_bases": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "已绑定知识库 ID 子集，每轮预检索一次，仍可自主检索与回读"
+          },
+          "resident_skills": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "已绑定 Skill 配置键子集，按绑定版本常驻提供方法和资源目录"
+          },
+          "knowledge_bases": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "按需绑定知识库ID，模型自主检索和回读"
+          }
+        },
+        "description": "所有业务字段均可省略；空对象继承平台默认模型，直接对话。"
+      },
+      "BusinessToolDocument": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "input_schema",
+          "effect",
+          "execution_mode"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "execution_mode": {
+            "type": "string",
+            "enum": [
+              "java",
+              "http",
+              "caller"
+            ],
+            "description": "Java/HTTP 在 Iris 内执行；caller 认领并回填"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "input_schema": {
+            "type": "object"
+          },
+          "output_schema": {
+            "type": "object"
+          },
+          "handler": {
+            "type": "string",
+            "description": "java 时必填，已注册 ToolExecutor.name"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "http 时必填，部署允许列表中的 HTTPS 地址"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST"
+            ],
+            "default": "POST"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30000,
+            "default": 10000
+          },
+          "secret_ref": {
+            "type": "string",
+            "description": "可选 HTTP Bearer 凭据引用"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "Java 执行器的附加配置，例如示例文档索引与检索参数"
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "history_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2592000
+              },
+              "outcome": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "receipt": {
+                    "type": "string"
+                  },
+                  "completed": {
+                    "type": "array"
+                  },
+                  "accepted": {
+                    "type": "array"
+                  },
+                  "rejected": {
+                    "type": "array"
+                  },
+                  "errors": {
+                    "type": "object"
+                  }
+                }
+              },
+              "matches": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "approval": {
+            "type": "object",
+            "description": "仅写工具。模型给出实参后暂停，等待调用方按 Action 提交审批决定。",
+            "required": [
+              "required"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "required": {
+                "type": "boolean"
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400,
+                "default": 86400
+              }
+            }
+          }
+        }
+      },
+      "StateCheck": {
+        "type": "object",
+        "required": [
+          "path",
+          "equals"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "运行记录及 working_state 的 JSON Pointer"
+          },
+          "equals": {
+            "description": "实际状态期望值，可检查真实记忆"
+          }
+        }
+      },
+      "WorkspaceDocument": {
+        "type": "object",
+        "required": [
+          "budget_defaults",
+          "budget_limits"
+        ],
+        "properties": {
+          "default_model": {
+            "type": "string"
+          },
+          "probe_prompt": {
+            "type": "string"
+          },
+          "budget_defaults": {
+            "type": "object"
+          },
+          "budget_limits": {
+            "type": "object"
+          },
+          "runtime_instructions": {
+            "type": "object",
+            "properties": {
+              "respond": {
+                "type": "string",
+                "maxLength": 40000
+              },
+              "correction": {
+                "type": "string",
+                "maxLength": 40000
+              },
+              "prefetch": {
+                "type": "string",
+                "maxLength": 40000
+              }
+            },
+            "additionalProperties": false,
+            "description": "按条件生效的运行提示词，键见工作空间模板，空字符串关闭对应文字"
+          },
+          "tool_descriptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "json_output_instructions": {
+            "type": "string",
+            "description": "JSON 模式格式协议，供应商要求包含 json 字样"
+          },
+          "guardrail_instructions": {
+            "type": "string",
+            "description": "页面启用护栏时可复制的默认规则，需保存到 Agent 后生效"
+          }
+        },
+        "description": "唯一 workspace/default，提供默认模型、预算与显式上限；通过不可变版本发布"
+      },
+      "ModelDocument": {
+        "type": "object",
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "deepseek",
+              "openai-compatible",
+              "openai-compatible-asr",
+              "deepseek-asr",
+              "mock",
+              "mock-asr",
+              "openai-compatible-embedding",
+              "openai-compatible-rerank"
+            ]
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string",
+            "description": "私有模型基础地址，包含实际 /v1 前缀，须在部署允许列表中"
+          },
+          "secret_ref": {
+            "type": "string",
+            "description": "可选服务端密钥引用，兼容私有服务省略时不发 Authorization"
+          },
+          "vision": {
+            "type": "boolean"
+          },
+          "streaming": {
+            "type": "boolean",
+            "default": true
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 90
+          },
+          "token_limit_field": {
+            "enum": [
+              "max_tokens",
+              "max_completion_tokens"
+            ]
+          },
+          "json_mode": {
+            "enum": [
+              "json_object",
+              "prompt"
+            ]
+          },
+          "request_options": {
+            "type": "object",
+            "description": "供应商扩展参数；不能覆盖消息、工具、stream、n、tool_choice、模型、格式和输出预算"
+          },
+          "dimensions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16000
+          },
+          "batch_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "default": 10
+          },
+          "query_prefix": {
+            "type": "string"
+          },
+          "document_prefix": {
+            "type": "string"
+          },
+          "rerank_path": {
+            "type": "string",
+            "enum": [
+              "/reranks",
+              "/rerank"
+            ],
+            "default": "/reranks"
+          },
+          "rerank_instructions": {
+            "type": "string"
+          }
+        }
+      },
+      "SkillDocument": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "object"
+          },
+          "required_tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collection": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "when": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

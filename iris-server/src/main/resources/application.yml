@@ -1,0 +1,45 @@
+iris:
+  api:
+    run-wait-seconds: ${IRIS_RUN_WAIT_SECONDS:60}
+server:
+  port: ${IRIS_PORT:8080}
+  error:
+    include-message: never
+  tomcat:
+    max-http-form-post-size: 12MB
+spring:
+  application:
+    name: iris
+  datasource:
+    url: ${IRIS_MYSQL_URL:jdbc:mysql://127.0.0.1:13306/iris?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    username: ${IRIS_MYSQL_USER:iris}
+    password: ${IRIS_MYSQL_PASSWORD:iris_dev}
+    hikari:
+      maximum-pool-size: 12
+      connection-init-sql: SET time_zone = '+00:00'
+  data:
+    redis:
+      host: ${IRIS_REDIS_HOST:127.0.0.1}
+      port: ${IRIS_REDIS_PORT:16379}
+      password: ${IRIS_REDIS_PASSWORD:iris_dev_redis}
+      timeout: 2s
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jackson:
+    default-property-inclusion: non_null
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+logging:
+  level:
+    root: INFO
+    org.springframework.web: WARN

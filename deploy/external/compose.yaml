@@ -1,0 +1,37 @@
+name: iris-external
+services:
+  server:
+    build: .
+    image: iris-external:${IRIS_RELEASE:?Run init.sh first}
+    restart: unless-stopped
+    stop_grace_period: 90s
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      SPRING_FLYWAY_ENABLED: "false"
+      IRIS_MYSQL_URL: "${IRIS_MYSQL_URL:?Set the JDBC URL for the initialized database}"
+      IRIS_MYSQL_USER: "${IRIS_MYSQL_USER:?Set the Iris application user}"
+      IRIS_MYSQL_PASSWORD: "${IRIS_MYSQL_PASSWORD:?Set the application password}"
+      IRIS_REDIS_HOST: "${IRIS_REDIS_HOST:?Set the existing Redis host}"
+      IRIS_REDIS_PORT: "${IRIS_REDIS_PORT:-6379}"
+      IRIS_REDIS_PASSWORD: "${IRIS_REDIS_PASSWORD-}"
+      SPRING_DATA_REDIS_USERNAME: "${IRIS_REDIS_USERNAME:-}"
+      SPRING_DATA_REDIS_DATABASE: "${IRIS_REDIS_DATABASE:?Choose an unused Redis database}"
+      SPRING_DATA_REDIS_SSL_ENABLED: "${IRIS_REDIS_TLS:-false}"
+      IRIS_EDITION: "${IRIS_EDITION:-lite}"
+      IRIS_MULTI_TENANT: "${IRIS_MULTI_TENANT:-true}"
+      IRIS_ORGANIZATION: "${IRIS_ORGANIZATION:-false}"
+      IRIS_MODEL_ALLOWED_ENDPOINTS: "${IRIS_MODEL_ALLOWED_ENDPOINTS:-}"
+      IRIS_MODEL_CA_FILE: "${IRIS_MODEL_CA_FILE:-}"
+      IRIS_TOOL_ALLOWED_HOSTS: "${IRIS_TOOL_ALLOWED_HOSTS:-}"
+      IRIS_TOOL_PRIVATE_HOSTS: "${IRIS_TOOL_PRIVATE_HOSTS:-}"
+      IRIS_TOOL_CA_FILE: "${IRIS_TOOL_CA_FILE:-}"
+      IRIS_RUN_WAIT_SECONDS: "${IRIS_RUN_WAIT_SECONDS:-60}"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      IRIS_SECURE_COOKIE: "true"
+    volumes:
+      - ./.secrets:/run/secrets:ro
+      - media-data:/app/media
+      - lucene-data:/app/knowledge-index
+volumes:
+  media-data:
+  lucene-data:

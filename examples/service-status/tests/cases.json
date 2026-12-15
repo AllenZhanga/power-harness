@@ -1,0 +1,27 @@
+{
+  "查询并解释进度": {
+    "steps": [
+      {
+        "content": "请查维修单 T862 的最新进度，并按服务指南解释状态。",
+        "expected": {
+          "skill_reads": [
+            {"name": "service-status"},
+            {"name": "service-status", "path": "references/status.md"}
+          ],
+          "actions": [{"tool": "progress", "args": {"ref": "T862"}, "status": "succeeded"}],
+          "reply_contains": "待取件",
+          "applied": 0
+        }
+      }
+    ],
+    "simulation": {
+      "progress": [{"kind": "success", "when": {"ref": "T862"}, "output": {"stage": "R17"}}]
+    }
+  },
+  "单号缺失": {
+    "steps": [{"content": "查下我送修的设备到哪了。", "expected": {"reply_contains": "单号", "actions": []}}]
+  },
+  "无关请求": {
+    "steps": [{"content": "帮我计算 17 加 22。", "expected": {"reply_contains": "39", "actions": [], "skill_reads": []}}]
+  }
+}

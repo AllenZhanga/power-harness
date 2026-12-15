@@ -1,0 +1,214 @@
+{
+  "configs": [
+    {
+      "kind": "model",
+      "config_key": "demo-harness-model",
+      "name": "PowerHarness 确定性演示模型",
+      "document": {
+        "provider": "mock",
+        "model_id": "demo-harness-model",
+        "routes": [
+          {
+            "contains": "提交",
+            "steps": [
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "demo_create_ticket",
+                      "arguments": "{\"model\":\"X300\",\"symptom\":\"开机黑屏，已重启两次\"}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": "审批已通过，已为您按 X300 提交维修工单（保留原故障：开机黑屏，已重启两次）。工程师将按工单跟进。"
+              }
+            ]
+          },
+          {
+            "contains": "看错了",
+            "steps": [
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "write_memory",
+                      "arguments": "{\"updates\":[{\"subject\":\"alice\",\"key\":\"device_model\",\"value\":\"X300\"}]}"
+                    }
+                  },
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "demo_device_docs",
+                      "arguments": "{\"model\":\"X300\",\"query\":\"黑屏\"}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": "已将设备型号更正为 X300，并保留“开机黑屏，已重启两次”的故障记录。检索到的资料仅适用 X200，已被工具契约拦截；当前知识库暂无 X300 适用排查指南。是否需要按 X300 为您提交维修工单？"
+              }
+            ]
+          },
+          {
+            "contains": "质保",
+            "steps": [
+              {
+                "role": "assistant",
+                "content": "X 系列主机均享有 2 年整机质保；当前等待审批的建单操作已释放会话执行位，不会阻塞本会话中的其他问题咨询。"
+              }
+            ]
+          },
+          {
+            "contains": "X200",
+            "steps": [
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "write_memory",
+                      "arguments": "{\"updates\":[{\"subject\":\"alice\",\"key\":\"device_model\",\"value\":\"X200\"},{\"subject\":\"alice\",\"key\":\"symptom\",\"value\":\"开机黑屏，已重启两次\"}]}"
+                    }
+                  },
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "update_task",
+                      "arguments": "{\"subject\":\"alice\",\"expected_version\":0,\"status\":\"active\",\"goal\":\"排查设备黑屏故障并在确认后提交维修工单\"}"
+                    }
+                  },
+                  {
+                    "type": "function",
+                    "function": {
+                      "name": "demo_device_docs",
+                      "arguments": "{\"model\":\"X200\",\"query\":\"黑屏\"}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": "已记录您的设备型号 X200 与开机黑屏现象。根据 X200 指南，建议先长按电源键 12 秒强制断电并拔掉外设；如仍黑屏，我可以帮您提交维修工单。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tool",
+      "config_key": "demo.device.docs",
+      "name": "演示设备排查资料检索",
+      "document": {
+        "name": "demo_device_docs",
+        "description": "按设备型号和关键字检索排查资料。仅接受与请求型号一致的文档结果。",
+        "execution_mode": "java",
+        "handler": "knowledge",
+        "effect": "read",
+        "contract": {
+          "matches": {
+            "/model": "/documents/0/model"
+          }
+        },
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query", "model"],
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "parameters": {
+          "filter_fields": [],
+          "coverage": {
+            "available": ["X200 黑屏排查"],
+            "not_available": ["X300 排查指南"]
+          },
+          "documents": [
+            {
+              "id": "doc_x200_boot",
+              "title": "X200 黑屏排查",
+              "model": "X200",
+              "search_terms": ["黑屏", "无法开机", "X200"],
+              "content": "适用型号：X200。开机黑屏建议：1. 长按电源键 12 秒强制断电；2. 拔掉外设并检查指示灯；3. 仍黑屏请提交维修工单。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "tool",
+      "config_key": "demo.ticket.create",
+      "name": "演示创建维修工单（需逐动作审批）",
+      "document": {
+        "name": "demo_create_ticket",
+        "description": "创建维修工单（写操作，需经审批后执行）。",
+        "execution_mode": "java",
+        "handler": "demo.ticket",
+        "effect": "write",
+        "approval": {
+          "required": true,
+          "timeout_seconds": 600
+        },
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model", "symptom"],
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "symptom": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "agent",
+      "config_key": "iris-harness-demo",
+      "name": "PowerHarness 演示助手",
+      "document": {
+        "model": "demo-harness-model",
+        "persona": "你是 PowerHarness 企业级售后助手。",
+        "instructions": "按参与者隔离并记录设备与症状事实；更正型号后保留未受影响的故障描述；工具返回不适用错误时不得沿用旧型号资料；写操作需经审批后生效。",
+        "tools": [
+          "demo.device.docs",
+          "demo.ticket.create"
+        ],
+        "builtin_tools": [
+          "write_memory",
+          "read_memory",
+          "update_task",
+          "read_tool_result"
+        ],
+        "budget": {
+          "max_model_calls": 8,
+          "max_tool_calls": 12,
+          "max_active_duration_ms": 120000,
+          "max_output_tokens_per_call": 2048
+        },
+        "output_format": "text"
+      }
+    }
+  ]
+}

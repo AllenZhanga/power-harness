@@ -1,0 +1,22 @@
+:root {
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-soft: #eff4ff;
+  --color-surface: #fff;
+  --color-page: #f7f8fa;
+  --color-ink: #18202f;
+  --color-muted: #667085;
+  --color-border: #e4e7ec;
+  --color-warning: #a15c08;
+  --color-danger: #b42318;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --font-ui:
+    Inter, "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-border);
+  --brand: var(--color-brand);
+  --accent: var(--color-brand-soft);
+}

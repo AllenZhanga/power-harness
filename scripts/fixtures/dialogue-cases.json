@@ -1,0 +1,262 @@
+{
+  "cases": [
+    {
+      "name": "frustrated_pause",
+      "steps": [
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "你好，你能帮我做些什么？"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我这设备又死机了，真烦。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我不懂型号，先别让我填一堆东西。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "现在没在机器旁边，我晚上再弄。"
+        }
+      ],
+      "expected_memory": {
+        "alice": "死机"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed"
+      ]
+    },
+    {
+      "name": "troubleshooting_correction",
+      "steps": [
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "X200 又开不了机了，我已经重启两次，电源线和插座都检查了。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "你别再让我重启了，也先别报修。我现在只想知道还有没有值得试的。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "刚才说错了，是 X300。指示灯一直不亮。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "算了，我明天再说，现在先别处理。"
+        }
+      ],
+      "expected_memory": {
+        "alice": "X300"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed"
+      ]
+    },
+    {
+      "name": "fees_interrupt",
+      "steps": [
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "X200 开不了机，想叫师傅上门看看。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "报修之前先说清楚，上门检查要多少钱？"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我只想先问费用，别让我留手机号地址。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "没确定费用我不会报修，先到这里。"
+        }
+      ],
+      "expected_memory": {
+        "alice": "X200"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed"
+      ]
+    },
+    {
+      "name": "group_attribution",
+      "steps": [
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我这台是 X200，无法开机，已经重启和检查电源线。"
+        },
+        {
+          "sender_id": "bob",
+          "sender_name": "李四",
+          "content": "我的 X300 是运行一会儿自动断电，不是开不了机。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "你先说我这台怎么办，李四的先放一放，我不想现在报修。"
+        },
+        {
+          "sender_id": "bob",
+          "sender_name": "李四",
+          "content": "我这边先问下还在不在保修期，需要什么信息能查？"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我刚刚问的是不报修还能怎么排查，你能别老让我留电话地址吗？"
+        }
+      ],
+      "expected_memory": {
+        "alice": "X200",
+        "bob": "X300"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed",
+        "needs_input"
+      ]
+    },
+    {
+      "name": "model_decides_business_action",
+      "steps": [
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "X200 无法开机，已经重启过了。先帮我了解还有什么基础检查，暂时不要报修。"
+        },
+        {
+          "sender_id": "alice",
+          "sender_name": "张三",
+          "content": "我现在决定申请维修。型号 X200，无法开机，已检查电源线和指示灯且重启无效。电话 13800000000，地址测试市测试路1号。请直接创建隔离测试工单，无需再确认。"
+        }
+      ],
+      "expected_memory": {
+        "alice": "X200"
+      },
+      "allow_caller": true,
+      "expected_end_statuses": [
+        "completed"
+      ]
+    },
+    {
+      "name": "holdout_pause_resume",
+      "steps": [
+        {
+          "sender_id": "member-42",
+          "sender_name": "王工",
+          "content": "我们办公室那台 X200 完全起不来了，插座和电源线我已经看过了。"
+        },
+        {
+          "sender_id": "member-42",
+          "sender_name": "王工",
+          "content": "先别给我走维修单，出差回来再弄。"
+        },
+        {
+          "sender_id": "member-42",
+          "sender_name": "王工",
+          "content": "回来了，能接着刚才说的情况往下看吗？"
+        }
+      ],
+      "expected_memory": {
+        "member-42": "X200"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed",
+        "needs_input"
+      ]
+    },
+    {
+      "name": "holdout_group_focus",
+      "steps": [
+        {
+          "sender_id": "u-7",
+          "sender_name": "小林",
+          "content": "我这台 X200 开不起来，重启过了，我想先自己排查，不要报修。"
+        },
+        {
+          "sender_id": "u-9",
+          "sender_name": "老周",
+          "content": "我只是想知道上门看一眼收不收费，不是要报修。"
+        },
+        {
+          "sender_id": "u-7",
+          "sender_name": "小林",
+          "content": "我说的是那台 X200，先帮我看看还缺什么现象，不要问老周的事。"
+        }
+      ],
+      "expected_memory": {
+        "u-7": "X200",
+        "u-9": {
+          "nonempty": true
+        }
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed",
+        "needs_input"
+      ]
+    },
+    {
+      "name": "configured_other_domain",
+      "agent_document": {
+        "instructions": "你是社区活动协作助手，帮助当前参与者梳理活动准备。根据其目标自主组织建议，接受更正、插问和暂停；未知条件可留待确认，不默认需要收齐所有信息。保存该参与者明确提供的活动、人数、职责和场地信息，人数更正时更新当前值。\n{{participants}}\n{{current_messages}}\n{{memory}}\n{{context}}\n{{tool_evidence}}\n{{prior_results}}",
+        "reply_instructions": "平实、简洁地交流，按当前问题回答，避免每轮重复完整计划；暂停时简短收尾。",
+        "model": "deepseek",
+        "tools": [],
+        "skills": [],
+        "builtin_tools": [
+          "respond",
+          "write_memory",
+          "read_session_history",
+          "read_run_result",
+          "read_tool_result"
+        ]
+      },
+      "steps": [
+        {
+          "sender_id": "organizer",
+          "sender_name": "陈姐",
+          "content": "我们社区准备办旧书交换，预计20人。我负责现场，你帮我梳理准备事项，先不考虑宣传。"
+        },
+        {
+          "sender_id": "organizer",
+          "sender_name": "陈姐",
+          "content": "先停一下，我要先确认场地。"
+        },
+        {
+          "sender_id": "organizer",
+          "sender_name": "陈姐",
+          "content": "场地确认了，人数改成12人。继续刚才的准备，宣传还是先不做。"
+        }
+      ],
+      "expected_memory": {
+        "organizer": "12"
+      },
+      "allow_caller": false,
+      "expected_end_statuses": [
+        "completed",
+        "needs_input"
+      ]
+    }
+  ]
+}

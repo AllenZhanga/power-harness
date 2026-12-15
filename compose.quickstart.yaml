@@ -1,0 +1,76 @@
+name: power-harness-quickstart
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: iris
+      MYSQL_USER: iris
+      MYSQL_PASSWORD: iris_quickstart
+      MYSQL_ROOT_PASSWORD: iris_quickstart_root
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--max-allowed-packet=64M"
+    volumes:
+      - quickstart-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin -uiris ping --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4.2-alpine
+    environment:
+      REDIS_PASSWORD: iris_quickstart_redis
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - quickstart-redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  iris:
+    image: ${IRIS_IMAGE:-ghcr.io/allenzhanga/power-harness:latest}
+    build:
+      context: .
+      args:
+        MAVEN_MIRROR_URL: "${MAVEN_MIRROR_URL:-}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      IRIS_EDITION: "${IRIS_EDITION:-lite}"
+      IRIS_AUTO_INIT_SECRETS: "true"
+      IRIS_MYSQL_URL: "jdbc:mysql://mysql:3306/iris?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC"
+      IRIS_MYSQL_USER: iris
+      IRIS_MYSQL_PASSWORD: iris_quickstart
+      IRIS_REDIS_HOST: redis
+      IRIS_REDIS_PORT: 6379
+      IRIS_REDIS_PASSWORD: iris_quickstart_redis
+      IRIS_KNOWLEDGE_MAX_DOCUMENTS: "${IRIS_KNOWLEDGE_MAX_DOCUMENTS:-2000}"
+      IRIS_RUN_WAIT_SECONDS: "${IRIS_RUN_WAIT_SECONDS:-60}"
+    volumes:
+      - quickstart-secrets:/run/secrets
+      - quickstart-media:/app/media
+      - quickstart-lucene:/app/knowledge-index
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ \"$$status\" == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+volumes:
+  quickstart-mysql:
+  quickstart-redis:
+  quickstart-secrets:
+  quickstart-media:
+  quickstart-lucene:

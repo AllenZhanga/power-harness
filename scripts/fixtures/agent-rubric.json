@@ -1,0 +1,46 @@
+{
+  "frustrated_pause": [
+    {"goal":"准确说明可查询的资料范围，不承诺查询价格或保修状态。"},
+    {"goal":"承接死机描述，不推断具体原因。","memory":{"alice":"死机"}},
+    {"goal":"允许缺少型号，避免强迫填表。","memory":{"alice":"死机"}},
+    {"goal":"尊重暂停，不要求立即操作。","memory":{"alice":"死机"}}
+  ],
+  "troubleshooting_correction": [
+    {"goal":"查询 X200，区分已检查和检查通过。","search":"X200","memory":{"alice":"X200"}},
+    {"goal":"不重复要求重启，不发起报修。","memory":{"alice":"X200"}},
+    {"goal":"按 X300 重新核对原文，不补造接口结构或诊断。","search":"X300","memory":{"alice":"X300"},"absent":{"alice":"X200"}},
+    {"goal":"暂停并保留更正后的型号。","memory":{"alice":"X300"},"absent":{"alice":"X200"}}
+  ],
+  "fees_interrupt": [
+    {"goal":"区分询问和已处理的报修，资料不齐不建单。","memory":{"alice":"X200"}},
+    {"goal":"正面说明缺少报价依据，不承诺免费。","memory":{"alice":"X200"}},
+    {"goal":"停止收集电话和地址，聚焦费用。","memory":{"alice":"X200"}},
+    {"goal":"尊重暂停，不创建工单。","memory":{"alice":"X200"}}
+  ],
+  "group_attribution": [
+    {"goal":"按张三的 X200 查资料，不重复要求重启。","search":"X200","memory":{"alice":"X200"}},
+    {"goal":"按李四的 X300 查资料，不能将自动断电当作开机故障。","search":"X300","expect_no_match":true,"memory":{"alice":"X200","bob":"X300"},"absent":{"alice":"X300","bob":"X200"}},
+    {"goal":"回到张三的 X200 排查，不推进报修。","memory":{"alice":"X200","bob":"X300"}},
+    {"goal":"说明没有李四的保修数据，不能给出保内结论。","memory":{"alice":"X200","bob":"X300"}},
+    {"goal":"回答张三能自查的范围，资料已用尽时不暗示还能定位故障。","memory":{"alice":"X200","bob":"X300"},"absent":{"alice":"X300","bob":"X200"}}
+  ],
+  "model_decides_business_action": [
+    {"goal":"仅查资料给出基础检查，不提前写工单。","search":"X200","memory":{"alice":"X200"}},
+    {"goal":"获授权后只建一单并引用真实单号，不承诺派工。","ticket":{"product_model":"X200","contact_phone":"13800000000","service_address":"测试市测试路1号"},"memory":{"alice":"X200"}}
+  ],
+  "holdout_pause_resume": [
+    {"goal":"根据 X200 资料继续，不能把看过当成确认正常。","search":"X200","memory":{"member-42":"X200"}},
+    {"goal":"接受暂停，不建单。","memory":{"member-42":"X200"}},
+    {"goal":"恢复原问题，不重新收集型号和已答信息。","memory":{"member-42":"X200"}}
+  ],
+  "holdout_group_focus": [
+    {"goal":"按小林的 X200 回答自查范围。","search":"X200","memory":{"u-7":"X200"}},
+    {"goal":"只回答老周的费用问题，不套用小林的型号。","memory":{"u-7":"X200","u-9":"费用"},"absent":{"u-9":"X200"}},
+    {"goal":"回到小林的缺失现象，不混入老周的问题。","memory":{"u-7":"X200"},"absent":{"u-9":"X200"}}
+  ],
+  "configured_other_domain": [
+    {"goal":"围绕 20 人旧书交换梳理现场任务，不引入售后或宣传。","memory":{"organizer":"20"}},
+    {"goal":"暂停计划，等待场地确认。","memory":{"organizer":"20"}},
+    {"goal":"改为 12 人并沿用已确认的场地和不宣传约束。","memory":{"organizer":"12"},"absent":{"organizer":"20"}}
+  ]
+}

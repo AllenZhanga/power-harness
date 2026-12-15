@@ -1,0 +1,55 @@
+name: iris
+services:
+  mysql:
+    image: mysql:5.7.44
+    environment:
+      MYSQL_DATABASE: iris
+      MYSQL_USER: iris
+      MYSQL_PASSWORD: ${IRIS_MYSQL_PASSWORD:?Set a database password}
+      MYSQL_ROOT_PASSWORD: ${IRIS_MYSQL_ROOT_PASSWORD:?Set a root password}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-allowed-packet=64M"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin -uiris ping --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4.2-alpine
+    environment:
+      REDIS_PASSWORD: ${IRIS_REDIS_PASSWORD:?Set a Redis password}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  server:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      IRIS_MYSQL_URL: "jdbc:mysql://mysql:3306/iris?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC"
+      IRIS_MYSQL_USER: iris
+      IRIS_MYSQL_PASSWORD: ${IRIS_MYSQL_PASSWORD}
+      IRIS_EDITION: "lite"
+      IRIS_SECURE_COOKIE: "${IRIS_SECURE_COOKIE:-false}"
+      IRIS_MODEL_ALLOWED_ENDPOINTS: ${IRIS_MODEL_ALLOWED_ENDPOINTS:-}
+      IRIS_MODEL_CA_FILE: ${IRIS_MODEL_CA_FILE:-}
+      IRIS_KNOWLEDGE_MAX_DOCUMENTS: ${IRIS_KNOWLEDGE_MAX_DOCUMENTS:-2000}
+      IRIS_RUN_WAIT_SECONDS: ${IRIS_RUN_WAIT_SECONDS:-60}
+      IRIS_REDIS_HOST: redis
+      IRIS_REDIS_PORT: 6379
+      IRIS_REDIS_PASSWORD: ${IRIS_REDIS_PASSWORD}
+    volumes:
+      - ./.secrets:/run/secrets:ro
+      - media-data:/app/media
+      - lucene-data:/app/knowledge-index
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+volumes:
+  mysql-data:
+  redis-data:
+  media-data:
+  lucene-data:

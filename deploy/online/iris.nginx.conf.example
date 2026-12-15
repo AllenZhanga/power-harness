@@ -1,0 +1,46 @@
+# Include inside nginx's http block. Replace host, certificates and both client IPs.
+server {
+    listen 443 ssl;
+    server_name iris.example.com;
+    ssl_certificate     /etc/nginx/tls/iris.fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/iris.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 12m;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port 443;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Forwarded "";
+    proxy_set_header X-Forwarded-Prefix "";
+    proxy_set_header Connection "";
+    proxy_read_timeout 360s;
+    proxy_buffering off;
+    proxy_cache off;
+    gzip off;
+
+    location /api/v1/ {
+        allow 192.0.2.10; # Zhilian backend
+        allow 192.0.2.20; # Operations VPN, including API debug
+        deny all;
+        proxy_pass http://127.0.0.1:8080/api/v1/;
+    }
+    location /console/ {
+        allow 192.0.2.20;
+        deny all;
+        proxy_pass http://127.0.0.1:8080/console/;
+    }
+    location /admin/v1/ {
+        allow 192.0.2.20;
+        deny all;
+        proxy_pass http://127.0.0.1:8080/admin/v1/;
+    }
+    location ~ ^/(admin-)?openapi\.json$ {
+        allow 192.0.2.20;
+        deny all;
+        proxy_pass http://127.0.0.1:8080;
+    }
+    location / { return 404; }
+}

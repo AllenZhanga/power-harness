@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: iris-console/package-lock.json
+      - run: npm ci --prefix iris-console
+      - run: npm run build --prefix iris-console
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-dist
+          path: iris-console/dist
+
+  backend-unit:
+    needs: console
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: console-dist
+          path: iris-console/dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B test
+
+  docs-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify markdown relative links
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re
+          broken = []
+          for md in [*pathlib.Path(".").glob("*.md"), *pathlib.Path("docs").glob("*.md")]:
+              text = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S)
+              for match in re.finditer(r'(?:href="|src="|\]\()([^)"#\s]+)(#[^)"]+)?', text):
+                  target = match.group(1)
+                  if target.startswith(("http://", "https://", "mailto:")) or not target:
+                      continue
+                  if not (md.parent / target).resolve().exists():
+                      broken.append(f"{md}: {target}")
+          assert not broken, "Broken markdown links:\n" + "\n".join(broken)
+          print("All markdown relative links are valid.")
+          EOF

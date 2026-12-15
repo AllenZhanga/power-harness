@@ -1,0 +1,15 @@
+**/target/
+**/node_modules/
+**/dist/
+.secrets/
+.run/
+.env
+playwright-report/
+test-results/
+*.log
+.idea/
+__pycache__/
+*.py[cod]
+
+# Locally generated runtime secrets
+/deploy/k8s/iris.env

@@ -1,0 +1,6 @@
+tools: [progress@1.0]
+when_to_use: 用户想查已有维修单的当前进度或解释其状态
+avoid_when: 新建维修单、退款或闲聊
+collection:
+  ref:
+    source: 本人提供的维修单号
