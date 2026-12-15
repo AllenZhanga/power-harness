@@ -61,8 +61,8 @@ async function simulate() {
       </p>
       <label>参数与模拟规则<JsonEditor v-model="fixture" :rows="12" /></label>
       <p class="hint">
-        验证执行前审批请用 API 调试或在体验台勾选「模拟业务工具」。将 rules
-        数组复制到测试用例 simulation 对应的工具名下即可复用。
+        验证执行前审批请用 API 调试。将 rules 数组复制到测试用例 simulation
+        对应的工具名下即可复用。
       </p>
       <BaseButton type="button" :disabled="busy || dirty" @click="simulate"
         >运行模拟</BaseButton

@@ -35,10 +35,4 @@ const open = defineModel<boolean>({ required: true });
 .chat-options > .summary-strip :is(.inspect, .metric) {
   display: none;
 }
-.chat-options .tool-mode {
-  flex-direction: row;
-  align-items: center;
-  min-height: 44px;
-  font-size: 15px;
-}
 </style>

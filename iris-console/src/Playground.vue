@@ -889,14 +889,6 @@ watch(
           <strong v-if="mobile">{{
             selected?.name || agent || "工作台"
           }}</strong>
-          <label v-if="!trialSession" class="tool-mode">
-            <input
-              type="checkbox"
-              v-model="simulateTools"
-              :disabled="!!session || sending || opening"
-            />
-            模拟业务工具
-          </label>
           <BaseButton
             v-if="!trialSession"
             class="small participant-button"
@@ -978,9 +970,7 @@ watch(
           </template>
           <h2 v-else>开始一段对话</h2>
           <p v-if="!mobile">
-            选择 Agent，发送第一条消息。<br /><span v-if="!simulateTools"
-              >工具将按配置执行，可能写入真实业务数据。需要手动模拟时，请在发送前勾选「模拟业务工具」。</span
-            >
+            选择 Agent，发送第一条消息。<br />工具将按配置执行，可能写入真实业务数据。
           </p>
         </div>
         <article
@@ -1052,8 +1042,7 @@ watch(
               >
             </div>
             <p v-else class="hint">
-              等待接入平台审批。体验台不能审批真实操作。联调请使用 API
-              调试，或新建会话并勾选「模拟业务工具」。
+              等待接入平台审批。体验台不能审批真实操作。联调请使用 API 调试。
             </p>
           </template>
           <template

@@ -328,7 +328,6 @@ watch(
         </div>
         <div id="mobile-workbench"></div>
         <div>
-          <span class="connection-dot"></span> 工作空间已连接
           <span class="version">v0.1.4</span>
         </div>
       </header>

@@ -319,17 +319,8 @@ h4 {
 .topbar strong {
   font-weight: 500;
 }
-.connection-dot {
-  width: 6px;
-  height: 6px;
-  background: #12b76a;
-  display: inline-block;
-  border-radius: 50%;
-}
 .version {
   color: #98a2b3;
-  border-left: 1px solid var(--line);
-  padding-left: 10px;
 }
 .mobile-menu {
   display: none;
@@ -1076,13 +1067,6 @@ main:has(.workbench) {
   padding: 14px 20px;
   border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
-}
-.chat-header .tool-mode {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  margin: 0;
 }
 .chat-pane .mode-note {
   padding: 8px 20px;

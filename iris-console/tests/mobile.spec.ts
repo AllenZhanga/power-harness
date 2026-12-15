@@ -109,9 +109,8 @@ test.describe("手机工作台", () => {
     await page.getByLabel("更多操作").tap();
     await expect(page.getByText("API 调试")).toHaveCount(0);
     await expect(page.locator(".summary-strip")).toHaveCount(0);
-    await page.getByLabel("模拟业务工具").check();
+    await expect(page.getByLabel("模拟业务工具")).toHaveCount(0);
     await page.getByLabel("关闭更多操作").tap();
-    await expect(page.getByText(/业务工具暂停执行/)).toBeVisible();
     await expect(input).toHaveValue("第二问");
     await page.locator(".composer input[type=file]").setInputFiles({
       name: "附件".repeat(50) + ".png",

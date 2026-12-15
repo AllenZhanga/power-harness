@@ -258,26 +258,24 @@ test("工具表单允许 HTTP、Java 与调用方执行", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("版本已发布");
 });
 
-test("caller 回填后体验台重新订阅原 Run 的 SSE", async ({ page }) => {
+test("caller 回填后体验台重新订阅原 Run 的 SSE", async ({ page, request }) => {
   let subscriptions = 0;
   page.on("request", (r) => {
     if (/\/admin\/v1\/runs\/[^/]+\/stream$/.test(r.url())) subscriptions++;
   });
-  await page.goto("/console/playground");
-  await page
-    .getByLabel("对话 Agent", { exact: true })
-    .selectOption(callerAgentKey);
-  const simulation = page.getByRole("checkbox", { name: "模拟业务工具" });
-  await expect(simulation).not.toBeChecked();
-  await simulation.check();
-  await page.getByLabel("消息内容", { exact: true }).fill("验证回填后的 SSE");
-  await page.getByRole("button", { name: "发送", exact: true }).click();
+  const out = await admin(request, "/playground/runs", {
+    agent: callerAgentKey,
+    simulate_tools: true,
+    messages: [{ sender_id: "default", content: "验证回填后的 SSE" }],
+  });
+  await page.goto(`/console/playground?session=${out.session_id}`);
   await expect(
     page.getByRole("button", { name: "模拟成功", exact: true }),
   ).toBeVisible();
   await page.reload();
-  await expect(simulation).toBeChecked();
-  await expect(simulation).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "模拟成功", exact: true }),
+  ).toBeVisible();
   await page.getByLabel("模拟结果 JSON").fill('{"verified":true}');
   await page.getByRole("button", { name: "模拟成功", exact: true }).click();
   await expect.poll(() => subscriptions).toBeGreaterThanOrEqual(2);
