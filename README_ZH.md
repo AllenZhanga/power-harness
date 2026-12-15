@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/AllenZhanga/power-harness/actions/workflows/ci.yml"><img src="https://github.com/AllenZhanga/power-harness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square" alt="Apache 2.0 License">
   <img src="https://img.shields.io/badge/Edition-Community_Core-059669?style=flat-square" alt="Community Core">
   <img src="https://img.shields.io/badge/Java-21-orange?style=flat-square" alt="Java 21">
